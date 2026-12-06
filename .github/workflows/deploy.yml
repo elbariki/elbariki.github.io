@@ -48,6 +48,18 @@ jobs:
                   if old in data:
                       p.write_bytes(data.replace(old, new))
           PY
+      - name: Include contact links and visitor counts
+        run: |
+          curl --fail --silent --show-error --retry 3 https://jihawik-1bac-ma.redopossum8.chatgpt.site/community.js -o site/community.js
+          echo 'a74f06e73339967c6f547ba38fdf89c413924ac1fe591195380e800663a086af  site/community.js' | sha256sum -c -
+          python3 - <<'PY'
+          from pathlib import Path
+          for lang in ('ar','fr'):
+              for page in Path('site',lang).rglob('index.html'):
+                  body = page.read_text()
+                  if '/community.js' not in body:
+                      page.write_text(body.replace('</body>', '<script defer src="/community.js"></script></body>'))
+          PY
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
