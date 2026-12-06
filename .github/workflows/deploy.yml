@@ -28,6 +28,7 @@ jobs:
           mkdir site
           cat site.part-aa site.part-ab site.part-ac site.part-ad | tar -xzf - -C site
           test -f site/index.html
+          cp logo.png..png site/logo.png
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
