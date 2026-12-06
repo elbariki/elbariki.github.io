@@ -31,6 +31,18 @@ jobs:
           cp logo.png..png site/logo.png
           test -f site/_next/static/css/16ba8ba275e26ef3.css
           printf '\n%s\n' ".topbar a.brand{position:relative;display:inline-flex;align-items:center;justify-content:center;width:150px;height:52px;flex-shrink:0;background-image:url('/logo.png')!important;background-position:center!important;background-size:contain!important;background-repeat:no-repeat!important}.topbar a.brand>span{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap;border:0!important}@media(max-width:768px){.topbar a.brand{width:110px;height:44px}}" >> site/_next/static/css/16ba8ba275e26ef3.css
+          cp site/_next/static/css/16ba8ba275e26ef3.css site/_next/static/css/16ba8ba275e26ef3-logo-v2.css
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path("site")
+          old = b"/_next/static/css/16ba8ba275e26ef3.css"
+          new = b"/_next/static/css/16ba8ba275e26ef3-logo-v2.css"
+          for p in root.rglob("*"):
+              if p.is_file() and p.suffix in (".html", ".txt", ".rsc"):
+                  data = p.read_bytes()
+                  if old in data:
+                      p.write_bytes(data.replace(old, new))
+          PY
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
