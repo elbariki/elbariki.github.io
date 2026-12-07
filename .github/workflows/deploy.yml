@@ -48,6 +48,30 @@ jobs:
                   if old in data:
                       p.write_bytes(data.replace(old, new))
           PY
+      - name: Point canonical and hreflang URLs to the GitHub Pages domain
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path("site")
+          old = b"https://jihawik-1bac-ma.redopossum8.chatgpt.site"
+          new = b"https://elbariki.github.io"
+          changed = 0
+          leftovers = []
+          for p in root.rglob("*"):
+              if not p.is_file() or p.name.startswith("._"):
+                  continue
+              if p.suffix in (".html", ".txt", ".rsc"):
+                  data = p.read_bytes()
+                  if old in data:
+                      data = data.replace(old, new)
+                      p.write_bytes(data)
+                      changed += 1
+                  if b"chatgpt.site" in data:
+                      leftovers.append(str(p))
+          print(f"old host replaced in {changed} files")
+          if leftovers:
+              raise SystemExit("old host still present in: " + ", ".join(leftovers[:10]))
+          PY
       - name: Include contact links and visitor counts
         run: |
           curl --fail --silent --show-error --retry 3 https://jihawik-1bac-ma.redopossum8.chatgpt.site/community-v2.js -o site/community-v2.js
