@@ -76,7 +76,7 @@ jobs:
           PY
       - name: Include contact links and visitor counts
         run: |
-          curl --fail --silent --show-error --retry 3 https://jihawik-1bac-ma.redopossum8.chatgpt.site/community-v2.js -o site/community-v2.js
+          cp community-v2.js site/community-v2.js
           echo '2371cea8b229571817dc69324505dad29ebcb7315ed2480060b7a32061b05164  site/community-v2.js' | sha256sum -c -
           python3 - <<'PY'
           from pathlib import Path
