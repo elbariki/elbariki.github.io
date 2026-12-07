@@ -48,6 +48,8 @@ jobs:
                   if old in data:
                       p.write_bytes(data.replace(old, new))
           PY
+      - name: Remove macOS metadata files from the export
+        run: find site -name '._*' -type f -delete
       - name: Point canonical and hreflang URLs to the GitHub Pages domain
         run: |
           python3 - <<'PY'
