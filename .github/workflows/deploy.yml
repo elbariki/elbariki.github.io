@@ -86,6 +86,21 @@ jobs:
                   if '/community-v2.js' not in body:
                       page.write_text(body.replace('</body>', '<script defer src="/community-v2.js"></script></body>'))
           PY
+      - name: Hide the empty placeholder section in the exams bank
+        run: |
+          cp hide-pending-exams.js site/hide-pending-exams.js
+          python3 - <<'PY'
+          from pathlib import Path
+          tag = '<script defer src="/hide-pending-exams.js"></script>'
+          injected = 0
+          for lang in ('ar', 'fr'):
+              for page in Path('site', lang).rglob('index.html'):
+                  body = page.read_text()
+                  if '/hide-pending-exams.js' not in body and '</body>' in body:
+                      page.write_text(body.replace('</body>', tag + '</body>'))
+                      injected += 1
+          print(f"hide-pending-exams.js injected in {injected} pages")
+          PY
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
