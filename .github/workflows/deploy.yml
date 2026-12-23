@@ -101,6 +101,17 @@ jobs:
                       injected += 1
           print(f"hide-pending-exams.js injected in {injected} pages")
           PY
+      - name: Include Yusuf summaries on Arabic lesson routes
+        run: |
+          cp yusuf.js site/yusuf.js
+          python3 - <<'PY'
+          from pathlib import Path
+          tag = '<script defer src="/yusuf.js"></script>'
+          for page in Path('site/ar').rglob('index.html'):
+              body = page.read_text()
+              if '/yusuf.js' not in body:
+                  page.write_text(body.replace('</body>', tag + '</body>'))
+          PY
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
